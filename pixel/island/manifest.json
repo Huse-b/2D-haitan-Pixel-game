@@ -1,0 +1,133 @@
+{
+  "source": "art/island.py",
+  "palette": "art/palette.gpl",
+  "status": "P2 playtest",
+  "assets": {
+    "house": {
+      "file": "house.png",
+      "cell": [
+        222,
+        150
+      ],
+      "columns": 1,
+      "frames": 1,
+      "anchor": null,
+      "alpha": true,
+      "max_colors": 32
+    },
+    "yard": {
+      "file": "yard.png",
+      "cell": [
+        480,
+        270
+      ],
+      "columns": 1,
+      "frames": 1,
+      "anchor": null,
+      "alpha": false,
+      "max_colors": 37
+    },
+    "chest": {
+      "file": "chest.png",
+      "cell": [
+        32,
+        32
+      ],
+      "columns": 2,
+      "frames": 2,
+      "anchor": null,
+      "alpha": true,
+      "max_colors": 11
+    },
+    "sign": {
+      "file": "sign.png",
+      "cell": [
+        32,
+        39
+      ],
+      "columns": 1,
+      "frames": 1,
+      "anchor": null,
+      "alpha": true,
+      "max_colors": 7
+    },
+    "strand": {
+      "file": "strand.png",
+      "cell": [
+        480,
+        270
+      ],
+      "columns": 1,
+      "frames": 1,
+      "anchor": null,
+      "alpha": true,
+      "max_colors": 29
+    },
+    "sail": {
+      "file": "sail.png",
+      "cell": [
+        62,
+        52
+      ],
+      "columns": 1,
+      "frames": 1,
+      "anchor": null,
+      "alpha": true,
+      "max_colors": 13
+    },
+    "icons": {
+      "file": "icons.png",
+      "cell": [
+        16,
+        16
+      ],
+      "columns": 15,
+      "frames": 15,
+      "anchor": null,
+      "alpha": true,
+      "max_colors": 14
+    },
+    "hero": {
+      "file": "hero.png",
+      "cell": [
+        32,
+        48
+      ],
+      "columns": 43,
+      "frames": 86,
+      "anchor": [
+        16,
+        44
+      ],
+      "alpha": true,
+      "max_colors": 23
+    },
+    "leah": {
+      "file": "leah.png",
+      "cell": [
+        32,
+        48
+      ],
+      "columns": 16,
+      "frames": 16,
+      "anchor": [
+        16,
+        44
+      ],
+      "alpha": true,
+      "max_colors": 19
+    },
+    "portrait": {
+      "file": "portrait.png",
+      "cell": [
+        32,
+        32
+      ],
+      "columns": 1,
+      "frames": 1,
+      "anchor": null,
+      "alpha": true,
+      "max_colors": 17
+    }
+  }
+}
