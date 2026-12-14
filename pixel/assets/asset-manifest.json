@@ -1,0 +1,565 @@
+{
+  "schema_version": 1,
+  "palette": "art/palette.gpl",
+  "layout": "scene.js",
+  "assets": [
+    {
+      "id": "style-board",
+      "path": "assets/style-board.png",
+      "role": "P1 首帧合成参考",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          480,
+          270
+        ],
+        "frames": 1,
+        "alpha": false,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/build.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "ground",
+      "path": "assets/ground.png",
+      "role": "沙地、步道及草地的完整底层",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          480,
+          270
+        ],
+        "frames": 1,
+        "alpha": false,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/terrain.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "tide",
+      "path": "assets/tide.png",
+      "role": "岸线与浪花循环，每帧 450 ms",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          480,
+          128
+        ],
+        "frames": 4,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/terrain.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "tiles",
+      "path": "assets/tiles.png",
+      "role": "草、沙、水、干耕地、湿耕地",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          16,
+          16
+        ],
+        "frames": 5,
+        "alpha": false,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/terrain.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "palm-trunk",
+      "path": "assets/palm-trunk.png",
+      "role": "树干与静态投影",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          96,
+          116
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          49,
+          107
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/flora.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "palm-leaves",
+      "path": "assets/palm-leaves.png",
+      "role": "棕榈树冠",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          96,
+          116
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          49,
+          107
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/flora.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "garden",
+      "path": "assets/garden.png",
+      "role": "灌木和花丛前景",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          480,
+          270
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/flora.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "props",
+      "path": "assets/props.png",
+      "role": "固定装饰、栈桥、篱笆与野餐垫",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          480,
+          270
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/props.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "boards",
+      "path": "assets/boards.png",
+      "role": "吧台旁的冲浪板",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          42,
+          56
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/props.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "bar",
+      "path": "assets/bar.png",
+      "role": "茅草屋顶、酒柜与招牌",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          150,
+          124
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/bar.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "counter",
+      "path": "assets/counter.png",
+      "role": "遮挡店员的吧台前沿与凳子",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          150,
+          124
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/bar.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "player",
+      "path": "assets/player.png",
+      "role": "主角正面待机和眨眼",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          32,
+          48
+        ],
+        "frames": 2,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          16,
+          44
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/sprites.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "clerk",
+      "path": "assets/clerk.png",
+      "role": "莉亚正面待机两帧和招手六格，每格 150 ms，含复用姿势",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          32,
+          48
+        ],
+        "frames": 8,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          16,
+          44
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/sprites.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "radish",
+      "path": "assets/radish.png",
+      "role": "播种、幼苗、生长、成熟",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          16,
+          16
+        ],
+        "frames": 4,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/sprites.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "items",
+      "path": "assets/items.png",
+      "role": "种子袋、浇水壶、小萝卜、贝壳、鱼、椰子水",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          16,
+          16
+        ],
+        "frames": 6,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/sprites.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "shadow",
+      "path": "assets/shadow.png",
+      "role": "独立脚底阴影",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          32,
+          12
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/build.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "rack",
+      "path": "assets/rack.png",
+      "role": "六格物品样板底框",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          140,
+          28
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/build.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    },
+    {
+      "id": "flower",
+      "path": "assets/flower.png",
+      "role": "花朵标志",
+      "status": "style-study",
+      "technical": {
+        "cell": [
+          10,
+          10
+        ],
+        "frames": 1,
+        "alpha": true,
+        "filtering": "nearest",
+        "anchor": [
+          0,
+          0
+        ],
+        "collision": null
+      },
+      "source": {
+        "kind": "code-authored",
+        "file": "art/build.py",
+        "creator": "Codex / Pillow",
+        "created_at": "2026-12-14",
+        "license": "项目内原创样板，未引入外部素材，未另行指定发布许可"
+      },
+      "verification": {
+        "technical_checks_passed": true,
+        "approved_by": null
+      }
+    }
+  ]
+}

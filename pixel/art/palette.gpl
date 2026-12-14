@@ -1,0 +1,68 @@
+GIMP Palette
+Name: ALOHA • Papaya Coast
+Columns: 8
+# 8 ramps, from outline to highlight
+ 48  35  57  plum0
+ 80  48  68  plum1
+116  64  84  plum2
+158  74  69  plum3
+202 102  71  plum4
+233 142  87  plum5
+248 185 120  plum6
+255 219 156  plum7
+ 73  46  56  honey0
+112  64  55  honey1
+146  80  49  honey2
+185 104  53  honey3
+217 140  61  honey4
+245 175  69  honey5
+255 218 106  honey6
+255 240 155  honey7
+189 119  84  sand0
+213 150  99  sand1
+232 174 117  sand2
+244 196 135  sand3
+255 218 153  sand4
+255 228 168  sand5
+255 240 193  sand6
+255 251 228  sand7
+ 21  63  72  palm0
+ 25  89  83  palm1
+ 32 116  90  palm2
+ 41 147  91  palm3
+ 81 174  84  palm4
+135 200  81  palm5
+184 223  96  palm6
+229 239 133  palm7
+ 53 119  86  meadow0
+ 83 152  79  meadow1
+116 183  65  meadow2
+157 204  76  meadow3
+182 219 101  meadow4
+205 230 117  meadow5
+224 238 150  meadow6
+255 243 175  meadow7
+ 22  63 100  ocean0
+ 25  87 138  ocean1
+ 27 114 171  ocean2
+ 23 139 194  ocean3
+ 30 165 208  ocean4
+ 33 192 207  ocean5
+ 62 211 206  ocean6
+113 227 206  ocean7
+ 73 157 155  foam0
+117 198 172  foam1
+152 231 197  foam2
+179 244 221  foam3
+219 255 235  foam4
+255 255 245  foam5
+146 233 251  foam6
+ 80 201 237  foam7
+142  39  73  coral0
+194  54  80  coral1
+237  70  83  coral2
+255 113  96  coral3
+255 154 123  coral4
+102  82 113  coral5
+132 115 136  coral6
+176 157 160  coral7
