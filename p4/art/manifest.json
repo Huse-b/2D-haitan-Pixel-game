@@ -1,0 +1,134 @@
+{
+  "status": "P4 accepted 2026-12-15",
+  "palette": "../../pixel/art/palette.gpl",
+  "assets": {
+    "cove": {
+      "cell": [
+        480,
+        270
+      ],
+      "frames": 1,
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": false,
+      "role": "terrain and pavilion, see world.js for collision",
+      "source": "Local procedural pixel art, p4/art/build.py with pixel/art primitives, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "cove-seasons": {
+      "cell": [
+        480,
+        270
+      ],
+      "frames": 3,
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": false,
+      "role": "cove summer to winter",
+      "source": "Local procedural pixel art, p4/art/build.py with pixel/art primitives, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "yard-seasons": {
+      "cell": [
+        480,
+        270
+      ],
+      "frames": 3,
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": false,
+      "role": "yard summer to winter",
+      "source": "Local procedural pixel art, p4/art/build.py with pixel/art primitives, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "ground-seasons": {
+      "cell": [
+        480,
+        270
+      ],
+      "frames": 3,
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": false,
+      "role": "beach summer to winter",
+      "source": "Local procedural pixel art, p4/art/build.py with pixel/art primitives, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "seasonal": {
+      "cell": [
+        16,
+        16
+      ],
+      "frames": 9,
+      "anchor": [
+        8,
+        8
+      ],
+      "alpha": true,
+      "role": "inventory and time",
+      "source": "Local procedural pixel art, p4/art/build.py with pixel/art primitives, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "plants": {
+      "cell": [
+        24,
+        24
+      ],
+      "frames": 8,
+      "anchor": [
+        12,
+        20
+      ],
+      "alpha": true,
+      "role": "tomato and pumpkin",
+      "source": "Local procedural pixel art, p4/art/build.py with pixel/art primitives, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "lights": {
+      "cell": [
+        24,
+        24
+      ],
+      "frames": 4,
+      "anchor": [
+        12,
+        20
+      ],
+      "alpha": true,
+      "role": "floating lanterns in season order",
+      "source": "Local procedural pixel art, p4/art/build.py with pixel/art primitives, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "lamps": {
+      "cell": [
+        16,
+        24
+      ],
+      "frames": 2,
+      "anchor": [
+        8,
+        0
+      ],
+      "alpha": true,
+      "role": "hanging lanterns",
+      "source": "Local procedural pixel art, p4/art/build.py with pixel/art primitives, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    }
+  }
+}

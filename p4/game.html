@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fdf2d1">
+  <base href="../pixel/">
+  <title>ALOHA 海岛 · P4 四季花灯</title>
+  <link rel="icon" href="assets/flower.png">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="../p4/game.css">
+  <script defer src="../p4/life.js"></script>
+  <script defer src="../p4/save.js"></script>
+  <script defer src="../p4/world.js"></script>
+  <script defer src="../p4/render.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="../p4/game.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1><img src="assets/flower.png" alt="">ALOHA <small>海岛 · 四季花灯</small></h1>
+    <button id="map-name" title="打开地点，选择要去的地方" aria-haspopup="dialog">小屋院落</button>
+    <div class="status"><span><i id="sky" style="--n:10"></i><b id="season">春</b> 第 <b id="day">1</b> 天 <b id="period">早晨</b></span><span><b id="weather">晴朗</b><i style="--n:11"></i><b id="coins">20</b> 金币</span></div>
+    <button id="save" title="保存进度" aria-label="保存进度"><svg viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></button>
+    <button id="full" title="切换全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+  </header>
+  <section class="game-frame" aria-label="海岛地图">
+    <div id="camera"><canvas id="game" width="480" height="270" tabindex="0" aria-label="点空地行走，点物体靠近互动。可用方向键行走，E 或空格互动。"></canvas><div id="markers"></div></div>
+    <div id="toast" role="status"></div><div id="warning" role="alert"></div>
+    <div id="line" hidden><strong id="bite"></strong><progress max="3" value="3"></progress><button id="cancel-fish">收竿离开</button></div>
+  </section>
+  <section class="controls" aria-label="游戏控制">
+    <div class="dpad" aria-label="移动">
+      <button data-dir="up" aria-label="向上">▲</button><button data-dir="left" aria-label="向左">◀</button>
+      <button data-dir="down" aria-label="向下">▼</button><button data-dir="right" aria-label="向右">▶</button>
+    </div>
+    <div class="tools" aria-label="快捷工具">
+      <button id="seed" title="去空地播种 · 1" aria-label="种子，去空地播种"><i style="--n:0"></i><b>4</b></button>
+      <button id="can" title="去给作物浇水 · 2" aria-label="浇水壶，给作物浇水"><i style="--n:1"></i></button>
+      <button id="rod" title="去钓鱼 · 3" aria-label="鱼竿，去钓鱼"><i style="--n:9"></i></button>
+    </div>
+    <div class="menus"><button id="bag" aria-haspopup="dialog"><i style="--n:12"></i>背包</button><button id="journal" aria-haspopup="dialog"><i style="--n:13"></i>手账</button></div>
+    <button class="primary" id="interact"><span>互动</span> <kbd>E</kbd></button>
+    <p id="prompt" aria-live="polite">正在铺开海岛画卷…</p>
+  </section>
+  <dialog aria-labelledby="heading">
+    <header><h2 id="heading"></h2><button id="close" aria-label="关闭" autofocus>×</button></header>
+    <div id="panel"></div><p id="response" role="status"></p>
+  </dialog>
+  <input id="file" hidden type="file" accept="application/json,.json">
+</main>
+</body>
+</html>
