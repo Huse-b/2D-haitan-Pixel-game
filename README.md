@@ -1,14 +1,16 @@
 # ALOHA 海岛
 
-一款正在开发中的 2D 像素海岛生活模拟游戏。P1 像素风格样板和 P2「小岛日记」均已于 2026 年 12 月 14 日通过验收。
+一款可以离线玩的 2D 像素海岛生活模拟游戏。P1 像素风格样板和 P2「小岛日记」已通过用户验收。P3「居民与家园成长」已于 2026-12-15 通过用户验收。
 
-## 试玩 P2 · 小岛日记
+## 试玩 P3 · 居民与家园成长
 
-下载并解压仓库，保留目录结构，用 Chrome 或 Edge 打开 [pixel/game.html](pixel/game.html)，就能在院落和海滩之间往返。点菜地播种、浇水，回屋睡觉。第二天再浇一次水、睡一觉，第三天就能收获。也可以直接到海边钓鱼、捡漂流木，或找莉亚聊天。
+保留目录结构，用 Chrome 或 Edge 打开 [pixel/game.html](pixel/game.html)。从新档开始，按 J 打开手账，点「去找莉亚」。第一天聊天并送她一粒种子，第二天再聊一次，就能一起做一串风铃。选好颜色，回家摆在院落的木台上。
 
-[试玩说明](pixel/README.md) · [院落](pixel/screenshots/game-yard.png) · [钓鱼](pixel/screenshots/game-fishing.png) · [莉亚](pixel/screenshots/game-leah.png)
+海边每天会出现 3 根漂流木。带回 3 根木头和 10 金币，就能在「布置院落」里安装浇灌桶。第二天早上，未成熟的作物会自动浇水。
 
-![小岛日记的院落与菜地](pixel/screenshots/game-yard.png)
+[试玩说明](pixel/README.md) · [莉亚的日程](pixel/screenshots/p3-pier.png) · [风铃故事](pixel/screenshots/p3-story.png) · [布置院落](pixel/screenshots/p3-layout.png) · [手机手账](pixel/screenshots/p3-journal.png)
+
+![院落里的浇灌桶、木长椅、晚霞红风铃和扶桑花箱](pixel/screenshots/p3-garden.png)
 
 ## 离线看 P1 画风样板
 

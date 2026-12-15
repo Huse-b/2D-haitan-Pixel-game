@@ -86,6 +86,141 @@ test('chat and gifts counted separately per day, gift quantity, permanent keepsa
   rejected(s,'drink'); assert.deepEqual(s.completed,['bar']);
 });
 
+test('P3 resident schedule, chime event and dynamic home targets',()=>{
+  assert.equal(L.period({activity:0}),0);
+  assert.equal(L.period({activity:4}),1);
+  assert.equal(L.period({activity:8}),2);
+  assert.deepEqual(W.schedule(1,0),{map:'beach',label:'酒吧',counter:true,x:122,y:124,dir:'down'});
+  assert.deepEqual(W.schedule(1,1),{map:'beach',label:'栈桥边',x:324,y:148,dir:'down'});
+  assert.deepEqual(W.schedule(2,1),{map:'beach',label:'野餐垫旁',x:112,y:196,dir:'down'});
+  assert.deepEqual(W.schedule(1,2),{map:'yard',label:'小屋门前',x:168,y:168,dir:'down'});
+  const actor=W.resident(1,2);
+  assert.equal(actor.map,'yard');
+  assert.ok(W.targets({...L.fresh(),map:'yard'},actor).some(t=>t.id==='home'));
+
+  let s=L.fresh();
+  s.leah.points=3;
+  s=apply(s,'chime','lagoon');
+  assert.deepEqual(s.leah.chime,'lagoon');
+  assert.deepEqual(s.home.owned,['chime']);
+  assert.match(L.conversation(s),/挂在院子里/);
+  s=apply(s,'place','chime',2);
+  assert.match(L.conversation(s),/风铃/);
+  rejected(s,'chime','sunset');
+});
+
+test('P3 furniture placement and irrigation carry across the next morning',()=>{
+  let s=L.fresh();
+  s.inventory={wood:6,shell:1};
+  s=apply(s,'build','bench');
+  s=apply(s,'build','flowers');
+  assert.deepEqual(s.home.owned,['bench','flowers']);
+  s=apply(s,'place','bench',1);
+  s=apply(s,'place','flowers',2);
+  s=apply(s,'place','bench',3);
+  assert.deepEqual(s.home.places,[null,'flowers','bench']);
+  s=apply(s,'remove','flowers');
+  assert.deepEqual(s.home.places,[null,null,'bench']);
+
+  let irrigated=L.fresh();
+  irrigated.inventory={wood:3,radish_seed:1};
+  irrigated=apply(irrigated,'build','barrel');
+  irrigated=apply(irrigated,'plant',0);
+  irrigated=apply(irrigated,'sleep');
+  assert.equal(irrigated.day,2);
+  assert.deepEqual(irrigated.plots[0],{growth:0,wet:true});
+});
+
+test('P3 migrates a P2 save into a fresh home without changing the old slot',()=>{
+  const store=storage();
+  const old=L.fresh();
+  delete old.activity;
+  delete old.home;
+  old.version=2;
+  delete old.leah.lastGift;
+  delete old.leah.chime;
+  store.setItem(S.p2Key,JSON.stringify(old));
+  const session=S.open(L,()=>store);
+  assert.equal(session.state.version,3);
+  assert.deepEqual(session.state.home,{owned:[],places:[null,null,null],irrigated:false});
+  assert.deepEqual(JSON.parse(store.getItem(S.p2Key)),old);
+  assert.match(session.notice,/P2/);
+  const raw=store.getItem(S.p2Key);
+  store.setItem(S.p2Key+'-backup',raw);
+  store.setItem(S.p2Key,'{');
+  const recovered=S.open(L,()=>store);
+  assert.deepEqual(recovered.state,session.state);
+  assert.equal(recovered.save(recovered.state),'');
+  assert.equal(recovered.save(L.fresh(),true),'');
+  assert.equal(store.getItem(S.p2Key),'{');
+  assert.equal(store.getItem(S.p2Key+'-backup'),raw);
+});
+
+test('P3 advances only on successful activities, with optional rest and no forced end of day',()=>{
+  let s=apply(L.fresh(),'plant',0);
+  s=apply(apply(s,'chat'),'gift','radish_seed');
+  assert.equal(s.activity,0);
+  rejected(s,'chime','sunset');
+  s=apply(s,'water',0); rejected(s,'water',0);
+  s=apply(s,'pick','shell1'); rejected(s,'pick','shell1');
+  s=apply(s,'catch','blue');
+  assert.equal(s.activity,3);
+  s=apply(s,'pick','wood1');
+  assert.equal(L.period(s),1);
+  s=apply(s,'restUntil'); rejected(s,'restUntil');
+  s=apply(s,'catch','coral');
+  assert.equal(s.activity,8); assert.equal(s.day,1);
+  s=apply(apply(s,'sleep'),'chat');
+  assert.equal(s.activity,0); assert.equal(s.day,2);
+  s=apply(s,'chime','sunset');
+  s=apply(apply(apply(s,'water',0),'sleep'),'harvest',0);
+  assert.equal(s.activity,1);
+  assert.equal(s.leah.chime,'sunset');
+});
+
+test('P3 all resident routes and conversation stops remain accessible on both days',()=>{
+  for (const day of [1,2]) {
+    let actor=W.resident(day,0);
+    for (const period of [1,2]) {
+      actor=W.resident(day,period,actor);
+      const map=actor.map, start=W.maps[map].spawn;
+      assert.ok(actor.path.length);
+      do {
+        assert.ok(W.free(map,actor.x,actor.y));
+        const target=W.contact(actor);
+        assert.ok(target && W.free(map,target.x,target.y));
+        assert.equal(W.hit({map,picked:[]},actor.x,actor.y-15,actor).id,'clerk');
+      } while (W.advance(actor,62.5));
+      const end=W.schedule(day,period), target=W.contact(actor);
+      assert.deepEqual([actor.x,actor.y],[end.x,end.y]);
+      assert.ok(W.route(map,start,target.x,target.y));
+      assert.equal(W.nearest({map,player:target,picked:[]},actor).id,'clerk');
+      assert.equal(W.hit({map:'beach',picked:[]},122,110,actor).id,'shop');
+    }
+  }
+});
+
+test('P3 checks supplies, occupied spaces, duplicate builds and growth after irrigation',()=>{
+  let s=L.fresh();
+  rejected(s,'build','bench'); rejected(s,'build','barrel');
+  s.inventory={wood:6,shell:1,radish_seed:1};
+  rejected({...s,coins:9},'build','barrel');
+  rejected({...s,map:'beach'},'build','bench');
+  s=apply(apply(s,'build','bench'),'place','bench',1);
+  rejected(s,'build','bench');
+  s=apply(s,'build','flowers'); rejected(s,'place','flowers',1);
+  s=apply(s,'build','barrel'); rejected(s,'build','barrel');
+  assert.deepEqual(s.inventory,{radish_seed:1}); assert.equal(s.coins,10);
+  s=apply(s,'plant',0);
+  for (const growth of [0,1,2]) {
+    s=apply(s,'sleep');
+    assert.deepEqual(s.plots[0],{growth,wet:growth<2});
+  }
+  assert.equal(L.valid({...s,home:{...s.home,places:['bench','bench',null]}}),false);
+  assert.equal(L.valid({...s,home:{...s.home,places:['chime',null,null]}}),false);
+  assert.equal(L.valid({...s,leah:{...s.leah,chime:'sunset'}}),false);
+});
+
 test('saved worlds, recovery and stale windows',()=>{
   const store=storage(), first=S.open(L,()=>store), stale=S.open(L,()=>store);
   const a=apply(first.state,'plant',0), b=apply(a,'water',0);
@@ -102,12 +237,13 @@ test('unavailable, damaged and future versions remain protected',()=>{
   const denied=S.open(L,()=>{throw Error('denied');});
   assert.ok(L.valid(denied.state)); assert.match(denied.save(denied.state),/无法写入/);
   const store=storage();
-  for (const raw of ['{','{"version":3}']) {
+  const future=JSON.stringify({version:L.fresh().version+1});
+  for (const raw of ['{',future]) {
     store.setItem(S.key,raw);
     const session=S.open(L,()=>store);
     assert.ok(session.warning); assert.ok(session.save(L.fresh()));
     assert.equal(store.getItem(S.key),raw);
-    if (raw.includes('3')) assert.ok(session.save(L.fresh(),true));
+    if (raw===future) assert.ok(session.save(L.fresh(),true));
     else assert.equal(session.save(L.fresh(),true),'');
   }
 });

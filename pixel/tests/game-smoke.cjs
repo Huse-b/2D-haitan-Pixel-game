@@ -1,4 +1,4 @@
-/* Run with Node 22+ and local Chrome. Tests the playable P2 stage end to end. */
+/* Run with Node 22+ and local Chrome. Tests the playable P3 stage end to end. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,14 +57,24 @@ async function hold(key, code, vk, milliseconds) {
 }
 
 async function click(selector) {
-  const point = await evaluate('(() => {const b=document.querySelector(' + JSON.stringify(selector) + ');b.scrollIntoView({block:"center",inline:"center"});const r=b.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()');
+  const point = await evaluate(`(() => {
+    const b=document.querySelector(${JSON.stringify(selector)});
+    if (!b || b.disabled || !b.getClientRects().length) return null;
+    b.scrollIntoView({block:'center',inline:'center'});
+    const r=b.getBoundingClientRect();
+    return {x:r.x+r.width/2,y:r.y+r.height/2};
+  })()`);
+  if (!point) {
+    const ui=await evaluate('[innerWidth,innerHeight,document.querySelector("#map-name").textContent,document.querySelector("#game").dataset.action,document.querySelector("dialog[open]")?.innerText]');
+    throw new Error('Cannot click '+selector+' '+JSON.stringify(ui));
+  }
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
 }
 
 async function capture(name) {
   await delay(80);
   const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-  fs.writeFileSync(path.join(screenshots, name + '.png'), Buffer.from(data, 'base64'));
+  fs.writeFileSync(path.join(screenshots, (name.startsWith('game-') ? 'p3-'+name.slice(5) : name) + '.png'), Buffer.from(data, 'base64'));
 }
 
 async function connect() {
@@ -96,14 +106,19 @@ async function waitReady() {
     if (await evaluate('document.querySelector("#game")?.dataset.ready === "true"')) return;
     await delay(60);
   }
-  throw new Error('P2 canvas did not become ready');
+  throw new Error('P3 canvas did not become ready');
 }
 
-const state = () => evaluate('window.AlohaP2.getState()');
-const metrics = (width,height,mobile=false) => send('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+const state = () => evaluate('window.AlohaP3.getState()');
+async function metrics(width,height,mobile=false) {
+  await send('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+  // Chrome can acknowledge the new viewport before resize() updates the canvas scale.
+  await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+  assert.deepEqual(await evaluate('[innerWidth,innerHeight]'),[width,height]);
+}
 async function until(condition) {
   for (let i=0;i<140;i++) {
-    if (await evaluate('(()=>{const s=AlohaP2.getState(),a=document.querySelector("#game").dataset.action;return '+condition+'})()')) return;
+    if (await evaluate('(()=>{const s=AlohaP3.getState(),a=document.querySelector("#game").dataset.action;return '+condition+'})()')) return;
     await delay(55);
   }
   const ui=await evaluate('[document.querySelector("#game").dataset.action,document.querySelector("#prompt").textContent,document.querySelector("#toast").textContent,document.querySelector("dialog").innerText]');
@@ -114,16 +129,71 @@ async function reload() {
   await send('Page.reload'); await waitReady();
 }
 async function visit(id) {
-  await click('#map-name'); await click('#go-'+id);
+  await click('#map-name'); await click('dialog[open] #go-'+id);
 }
 async function point(x,y) {
   const pos=await evaluate('(()=>{const r=document.querySelector("canvas").getBoundingClientRect();return {x:r.x+r.width*'+x+'/480,y:r.y+r.height*'+y+'/270}})()');
   for (const type of ['mousePressed','mouseReleased']) await send('Input.dispatchMouseEvent',{type,...pos,button:'left',clickCount:1});
 }
+async function homeTest() {
+  await metrics(1440,900);
+  // Seed an old save in the test profile, then do every P3 action through the UI.
+  const snapshot=await evaluate(`(() => {
+    const old=IslandLife.fresh();
+    delete old.activity; delete old.home;
+    old.version=2; old.inventory={radish_seed:3,shell:2,wood:6};
+    old.plots[0]={growth:0,wet:false}; old.leah={points:1,chat:0,gift:0};
+    localStorage.removeItem(IslandSave.key); localStorage.removeItem(IslandSave.backup);
+    localStorage.setItem(IslandSave.p2Key,JSON.stringify(old)); return JSON.stringify(old);
+  })()`);
+  await reload(); assert.equal((await state()).version,3);
+  await click('#journal'); await click('#find-leah'); await until('s.map==="beach" && !!document.querySelector("#chat")');
+  await click('#chat'); await click('#gift'); await click('#gift-shell'); await click('#confirm');
+  assert.match(await evaluate('document.querySelector("#response").textContent'),/粉光/);
+  await click('#story'); await click('#back'); assert.equal((await state()).leah.chime,null);
+  await click('#story'); await capture('p3-story'); await click('#choose-sunset');
+  await click('#close'); await reload(); assert.equal((await state()).leah.chime,'sunset');
+  await click('#journal'); await click('#later'); await until('s.activity===4 && !!document.querySelector(".resident")');
+  await delay(300); await click('#journal');
+  const position=()=>evaluate('document.querySelector(".resident").style.cssText');
+  const paused=await position(); await delay(300); assert.equal(await position(),paused);
+  await click('#find-leah'); await until('!!document.querySelector("#chat")');
+  assert.equal(await position(),paused); assert.equal(await evaluate('!!document.querySelector("#story")'),false);
+  await click('#close'); await until('document.querySelector(".resident").style.left==="67.5%"');
+  await capture('p3-pier'); await point(122,100); await until('!!document.querySelector("#buy")');
+  assert.equal(await evaluate('!!document.querySelector("#chat")'),false);
+  await click('#buy'); await click('#confirm'); assert.equal((await state()).coins,15); await click('#close');
+  await click('#journal'); await click('#later'); await click('#journal'); await click('#find-leah');
+  await until('s.map==="yard" && !!document.querySelector("#chat")');
+  await click('#close'); await visit('home'); await until('!!document.querySelector("#decor-bench")');
+  await click('#decor-bench'); await click('#place-1');
+  await click('#decor-bench'); await click('#place-0');
+  await click('#decor-flowers'); assert.equal(await evaluate('document.querySelector("#place-0").disabled'),true);
+  await click('#place-2'); await click('#decor-flowers'); await click('#remove');
+  await click('#decor-flowers'); await click('#place-2');
+  await click('#decor-chime'); await click('#place-1'); await click('#barrel');
+  await click('#done'); await reload();
+  assert.deepEqual((await state()).home,{owned:['chime','bench','flowers'],places:['bench','chime','flowers'],irrigated:true});
+  assert.equal((await state()).coins,5); assert.equal((await state()).activity,8);
+  await point(208,180); await until('s.player.x===208 && a==="idle"'); await capture('p3-garden');
+  await metrics(320,568,true); await click('#journal'); await capture('p3-journal'); await click('#visit-home');
+  await until('!!document.querySelector("#decor-chime")'); await capture('p3-layout');
+  await click('#decor-chime'); await capture('p3-arrange');
+  assert.ok(await evaluate('document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth'));
+  await click('#close'); await metrics(1440,900);
+  await visit('bed'); await until('!!document.querySelector("#sleep")'); await click('#sleep');
+  await until('s.day===2 && s.activity===0'); await reload();
+  assert.deepEqual((await state()).plots[0],{growth:0,wet:true});
+  assert.equal(await evaluate('localStorage.getItem(IslandSave.p2Key)'),snapshot);
+  console.log('PASS P2 migration, walk and pause, day phases, gifts, event, furniture, sprinkler, unattended shop');
+}
 async function run() {
   await connect(); await metrics(1440,900);
   await send('Page.navigate',{url:pathToFileURL(path.join(root,'game.html')).href});
   await waitReady(); await capture('game-yard');
+  if (process.argv.includes('--home')) {
+    await homeTest(); assert.deepEqual(networkRequests,[]); assert.deepEqual(exceptions,[]); return;
+  }
   const start=await state();
   assert.equal(start.map,'yard'); assert.equal(start.day,1); assert.equal(start.coins,20);
   await click('#full'); await until('!!document.fullscreenElement');
@@ -193,7 +263,7 @@ async function run() {
   console.log('PASS third-day harvest, selling, restocking, social, fishing, collection, crafting, storage, replant');
   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
   for (const [w,h] of [[1280,720],[2560,1080],[1080,2340],[390,844],[844,390],[320,568]]) {
-    await metrics(w,h,w<900); await delay(180);
+    await metrics(w,h,w<900);
     const layout=await evaluate('(()=>{const r=document.querySelector("canvas").getBoundingClientRect();return [r.width/480,document.documentElement.scrollWidth-innerWidth,document.documentElement.scrollHeight-innerHeight,[...document.querySelectorAll(".controls button,main>header button")].every(b=>{const d=b.getBoundingClientRect();return d.width>=44 && d.height>=44 && d.left>=0 && d.right<=innerWidth && d.bottom<=innerHeight})]})()');
     console.log(w,h,layout);
     if (w===390 || w===844 || w===320) await capture(w===390?'game-mobile':'game-'+w);
@@ -218,7 +288,8 @@ async function run() {
   assert.deepEqual((await state()).completed,['bar','tower','castle']);
   await evaluate('localStorage.setItem(IslandSave.backup,localStorage.getItem(IslandSave.key));localStorage.setItem(IslandSave.key,"{")');
   await reload(); assert.deepEqual((await state()).completed,['bar','tower','castle']);
-  await evaluate('localStorage.setItem(IslandSave.key,JSON.stringify({version:3}))'); await reload();
+  await homeTest();
+  await evaluate('localStorage.setItem(IslandSave.key,JSON.stringify({version:IslandLife.fresh().version+1}))'); await reload();
   await click('#save'); assert.match(await evaluate('document.querySelector("#warning").innerText'),/较新/);
   assert.deepEqual(networkRequests,[]); assert.deepEqual(exceptions,[]);
   console.log('PASS offline Chrome, keyboard, touch, 6 layouts, reset');

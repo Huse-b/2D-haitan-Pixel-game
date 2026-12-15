@@ -3,7 +3,7 @@ const IslandRender = (() => {
   'use strict';
   const files = {
     assets: 'ground tide palm-trunk palm-leaves bar counter boards garden shadow tiles radish',
-    island: 'yard house chest sign strand sail hero leah icons',
+    island: 'yard house chest sign strand sail hero leah icons stroll decor',
   };
   const images = {};
   async function load() {
@@ -38,6 +38,14 @@ const IslandRender = (() => {
       draw('house',0,0);
       if (s.boxes > 1) draw('chest',217,110,32);
       draw('chest',196,109,32,Number(opened));
+      if (s.home.irrigated) draw('decor',389,99,44,4);
+      for (const x of IslandWorld.spaces) {
+        rect(x-21,223,42,16,'#744054'); rect(x-20,222,40,16,'#d59663');
+        for (let y=222;y<=234;y+=4) {
+          rect(x-19,y,38,3,'#f4c487'); rect(x-18,y,36,1,'#ffda99');
+          rect(x-16,y+1,1,1,'#925031'); rect(x+15,y+1,1,1,'#925031');
+        }
+      }
       s.plots.forEach((plot,i) => {
         const x = 280+i*32;
         // Omit the tile's dark rim inside each bed so four plots read as four.
@@ -58,15 +66,24 @@ const IslandRender = (() => {
       draw('palm-trunk',x,y);
       draw('palm-leaves',x+(time ? Math.round(Math.sin(x+time/900)) : 0),y);
     }
-    function beach(s,time,wave) {
+    function leah(actor,time,wave) {
+      const {x,y,walk,dir}=actor;
+      if (!actor.counter) draw('shadow',x-16,y-6);
+      if (walk && !wave) {
+        draw('stroll',x-16,y-44,32,directions.indexOf(dir)*6+Math.floor(walk/125)%6);
+      } else {
+        const frame=wave ? (wave.drink ? 10 : 4)+phase(wave.age,780,6) : [0,1,2,3][Math.floor(time/150)%24] || 0;
+        draw('leah',x-16,y-44,32,frame);
+      }
+    }
+    function beach(s,time,wave,actor) {
       draw('ground',0,0);
       draw('tide',0,0,480,Math.floor(time/450)%4);
       draw('sail',228+16*Math.sin(time/5500),6+Math.sin(time/930));
       draw('strand',0,0);
       palm(-18,32,time); palm(158,23,time); palm(398,42,time);
       draw('bar',47,31);
-      const clerk = wave ? (wave.drink ? 10 : 4) + phase(wave.age,780,6) : [0,1,2,3][Math.floor(time/150)%24] || 0;
-      draw('leah',106,80,32,clerk);
+      if (actor.counter) leah(actor,time,wave);
       draw('counter',47,31);
       draw('boards',32,104);
       draw('garden',0,0);
@@ -121,15 +138,23 @@ const IslandRender = (() => {
         }
       }
     }
-    return function render(s,{time,walk,fx,fish,wave,goal,opened}) {
+    return function render(s,{time,walk,fx,fish,wave,goal,opened,actor}) {
       if (reduce.matches) time=0;
-      if (s.map==='yard') yard(s,opened); else beach(s,time,wave);
+      if (s.map==='yard') yard(s,opened); else beach(s,time,wave,actor);
       if (goal) {
         const {x,y}=goal;
         rect(x-7,y-2,15,4,sea); rect(x-5,y-4,11,8,sea);
         rect(x-6,y-1,13,2,light); rect(x-4,y-3,9,6,light); rect(x-3,y-1,7,2,sea);
       }
+      const visiting=actor.map===s.map && !actor.counter;
+      if (visiting && actor.y<=s.player.y) leah(actor,time,wave);
       hero(s.player,time,walk,fx,fish);
+      if (visiting && actor.y>s.player.y) leah(actor,time,wave);
+      if (s.map==='yard') s.home.places.forEach((id,i)=>{
+        if (!id) return;
+        const frame=IslandLife.furniture[id].frame + Number(id==='chime' && s.leah.chime==='sunset');
+        draw('decor',IslandWorld.spaces[i]-22,188,44,frame);
+      });
       if (s.map==='beach') {
         palm(-38,190,time); palm(422,145,time);
         ctx.drawImage(images.garden,0,221,480,49,0,221,480,49);

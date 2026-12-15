@@ -7,13 +7,14 @@
   let s = session.state;
   world.safe(s);
   const map = () => world.maps[s.map];
-  const find = id => map().targets.find(t => t.id === id);
+  const targets = () => world.targets(s,scene.actor);
+  const find = id => targets().find(t => t.id === id);
   const action = t => life.cropAction(s.plots[t.index]);
   const cropNames = {plant:'播种', water:'浇水', rest:'已浇水', harvest:'收获'};
   const verb = t => t.index != null ? cropNames[action(t)] : t.at ? '捡起' :
-    ({bed:'睡觉', chest:'整理', clerk:'交谈', fishing:'抛竿', exit:t.label})[t.id];
+    ({bed:'睡觉', chest:'整理', home:'布置', shop:'买卖', clerk:'交谈', fishing:'抛竿', exit:t.label})[t.id];
   const art = IslandRender.create(canvas);
-  const scene = {time:0,walk:0,fx:null,fish:null,wave:null,goal:null,opened:false};
+  const scene = {time:0,walk:0,fx:null,fish:null,wave:null,goal:null,opened:false,actor:world.resident(s.day,life.period(s))};
   let path = [], held = new Map(), dirty = false, saveAge = 0, scale = 1;
   let waitStep = 0, last = 0, blurred = false, toastLeft = 0, tool = s.map==='beach'?'rod':'seed';
   let soundOn = false;
@@ -46,13 +47,20 @@
     const plots = map().targets.filter(t => t.index != null);
     return ['harvest','water','plant','rest'].map(a => plots.find(t => action(t)===a)).find(Boolean);
   }
+  function markResident() {
+    const el=$('#markers .resident');
+    if (!el) return;
+    el.style.left=scene.actor.x/4.8+'%';
+    el.style.top=(scene.actor.y-46)/2.7+'%';
+  }
   function markers() {
     const layer = $('#markers');
     layer.replaceChildren();
     const plot = s.map==='yard' && field();
     const labels = s.map === 'yard' ? [
-      ['bed',126,20,'小屋'], ['chest',214,91,'储物箱'], [plot.id,328,90,'菜地 · '+verb(plot)], ['exit',447,133,'海滩'],
-    ] : [['exit',29,140,'院落'], ['clerk',122,20,'莉亚 · 商店'], ['fishing',345,22,'钓鱼']];
+      ['bed',126,20,'小屋'], ['home',304,250,'布置院落'], ['chest',214,91,'储物箱'], [plot.id,328,90,'菜地 · '+verb(plot)], ['exit',447,133,'海滩'],
+    ] : [['exit',29,140,'院落'], scene.actor.counter ? ['clerk',122,20,'莉亚 · 商店'] : ['shop',122,20,'自助商店'], ['fishing',345,22,'钓鱼']];
+    if (!scene.actor.counter && scene.actor.map===s.map) labels.push(['clerk',0,0,'莉亚']);
     for (const [id,x,y,label] of labels) {
       const el = document.createElement('button');
       el.textContent = label;
@@ -60,11 +68,13 @@
       el.tabIndex = -1; // The location menu includes keyboard access to all points, even off camera.
       el.style.left = x/4.8+'%'; el.style.top = y/2.7+'%';
       el.onclick = () => go(find(id));
+      if (id==='clerk' && !scene.actor.counter) el.className='resident';
       layer.append(el);
     }
+    markResident();
   }
   function prompt() {
-    const t=world.nearest(s), f=scene.fish, goal=scene.goal;
+    const t=world.nearest(s,scene.actor), f=scene.fish, goal=scene.goal;
     const text = f ? (f.bite ? '咬钩啦！按 E 或点收线' : '等浮标下沉，再按收线') :
       goal ? (goal.label ? '前往 '+goal.label : '走向标记处') :
       t ? (t.id==='exit' || t.id==='bed' ? t.label : t.label + ' · ' + verb(t)) : '点地面行走，点物件互动 · 点地名选路线';
@@ -80,6 +90,7 @@
   function refresh() {
     $('#map-name').textContent = map().name;
     $('#day').textContent = s.day;
+    $('#period').textContent = life.times[life.period(s)];
     $('#coins').textContent = s.coins;
     $('#seed b').textContent = s.inventory.radish_seed || 0;
     for (const b of document.querySelectorAll('.tools button')) b.setAttribute('aria-pressed',String(tool===b.id));
@@ -93,6 +104,11 @@
   function perform(type,id,n) {
     const result = life.act(s,type,id,n);
     if (result.ok) {
+      if (life.period(result.state)!==life.period(s) || s.day!==result.state.day) {
+        scene.actor=world.resident(result.state.day,life.period(result.state),scene.actor);
+        scene.wave=null;
+        if (type!=='sleep') result.message+=' · 莉亚去'+scene.actor.label+'了';
+      }
       s = result.state;
       persist();
       IslandSound.play(type);
@@ -121,8 +137,11 @@
       scene.wave=null;
       persist(); refresh(); toast(map().name);
       if (t.nextTool) use(t.nextTool);
+      if (t.nextStop) go(find(t.nextStop));
     } else if (t.id==='bed') sleep();
     else if (t.id==='chest') chest();
+    else if (t.id==='home') garden();
+    else if (t.id==='shop') shop();
     else if (t.id==='clerk') { scene.wave={age:0}; clerk(); }
     else if (t.id==='fishing') {
       tool='rod';
@@ -156,7 +175,7 @@
       return;
     }
     if (scene.goal) return stop();
-    const t=world.nearest(s);
+    const t=world.nearest(s,scene.actor);
     if (t) go(t); else destinations();
   }
   function cancelFishing() {
@@ -195,10 +214,10 @@
   function destinations() {
     if (scene.fish || scene.fx) return toast('结束当前动作后再出发');
     page(map().name+' · 去哪里？','<p>选好地点就会走过去，抵达后互动。途中可点停下。</p>');
-    for (const t of map().targets) {
+    for (const t of targets()) {
       if (s.picked.includes(t.id)) continue;
       const label = t.at ? t.label+' '+t.id.slice(-1) : t.label;
-      const detail = t.id==='exit' ? '→' : t.id==='clerk' ? '聊天 / 买卖' : verb(t);
+      const detail = t.id==='exit' ? '→' : t.id==='clerk' ? '聊天 / 赠礼' : verb(t);
       addButton('go-'+t.id,label+'<small>'+detail+'</small>',()=>{dialog.close(); go(t);}, t.id==='exit');
     }
   }
@@ -218,7 +237,7 @@
     const input=$('#count');
     const confirm=addButton('confirm',icon(item.icon)+'确认'+name,()=>{
       const r=perform(type,id,input.valueAsNumber);
-      if (r.ok) {back(); $('#response').textContent=(type==='gift'?life.greetings.gift+' ':'')+r.message;}
+      if (r.ok) {back(); $('#response').textContent=(type==='gift'?life.giftLines[id]+' ':'')+r.message;}
     },true);
     addButton('back','返回',()=>back());
     function update() {
@@ -246,10 +265,12 @@
   }
   function shop() {
     page('莉亚的商店','<p>可用 '+s.coins+' 金币　·　背包 '+life.slots(s.inventory)+' / 12 格</p>');
+    if (!scene.actor.counter) note('莉亚去了'+scene.actor.label+'，可以在柜台自助买卖。');
     const seed=life.items.radish_seed;
     addButton('buy',icon(seed.icon)+seed.name+'<small>买入 · '+seed.buy+' 金币/'+seed.unit+'</small>',()=>quantity('buy','radish_seed',shop),true);
     note('出售收获'); list('sell',shop);
-    addButton('back','返回交谈',()=>clerk());
+    if (scene.actor.counter) addButton('back','返回交谈',clerk);
+    else findLeah();
   }
   function gifts() {
     page('给莉亚送礼','<p>每天首次送礼增加 1 点友好度。可以先挑选数量。</p>');
@@ -258,12 +279,81 @@
   }
   function clerk() {
     page('莉亚 · 友好度 '+s.leah.points,'<p class="quote"><span class="portrait"></span>'+life.greeting(s)+'</p>');
-    addButton('shop',icon(11)+'买卖物品',shop,true);
+    if (scene.actor.counter) addButton('shop',icon(11)+'买卖物品',shop,true);
+    if (s.leah.points>=3 && !s.leah.chime) addButton('story',icon(3)+'一起做风铃',story,true);
     addButton('chat',s.leah.chat===s.day?'再聊一会儿':'聊聊天',()=>{
-      const r=perform('chat'); clerk(); $('#response').textContent=life.greetings.chat+' '+r.message;
+      const r=perform('chat'); clerk(); $('#response').textContent=life.conversation(s)+' '+r.message;
     });
     addButton('gift',s.leah.gift===s.day?'今天已送礼':'挑一件礼物',gifts).disabled=s.leah.gift===s.day;
-    if (!s.completed.includes('bar')) addButton('drink',icon(5)+'来一杯椰子水',()=>{dialog.close(); perform('drink');});
+    if (scene.actor.counter && !s.completed.includes('bar')) addButton('drink',icon(5)+'来一杯椰子水',()=>{dialog.close(); perform('drink');});
+  }
+  function travel(mapId,id) {
+    dialog.close();
+    go(s.map===mapId ? find(id) : {...find('exit'),nextStop:id});
+  }
+  function findLeah() {
+    const actor=scene.actor;
+    addButton('find-leah','去找莉亚 · '+actor.label,()=>travel(actor.map,'clerk'),true).disabled=!!(scene.fish || scene.fx);
+  }
+  const decor = frame => '<span aria-hidden="true" class="decor" style="--frame:'+frame+'"></span>';
+  function story() {
+    page('莉亚 · 风里的信','<p class="quote"><span class="portrait"></span>小时候，我总把贝壳串在窗前。风一吹，就知道爸爸的船要回来了。现在我多串了一副，想挂在你家。挑根绳子吧！</p>');
+    note('莉亚备好了材料。选定后会一直保留这个颜色。');
+    for (const [id,name] of Object.entries(life.chimes)) {
+      addButton('choose-'+id,decor(id==='lagoon'?2:3)+name,()=>{
+        const r=perform('chime',id);
+        if (!r.ok) return;
+        page('风里的信 · '+name, '<p class="quote"><span class="portrait"></span>'+(id==='lagoon'?'像清晨的海水。以后听到它响，就想起我们一起捡贝壳的日子吧。':'和我发间的花一个颜色！以后我经过你家，一眼就能认出来。')+'</p>');
+        note(r.message);
+        addButton('decorate','去布置院落',()=>travel('yard','home'),true);
+        addButton('back','再聊几句',clerk);
+      });
+    }
+    addButton('back','改天再做',clerk);
+  }
+  const positions=['左侧','中间','右侧'];
+  function furnitureIcon(id) {
+    return decor(life.furniture[id].frame+Number(id==='chime' && s.leah.chime==='sunset'));
+  }
+  function arrange(id) {
+    const old=s.home.places.indexOf(id);
+    page('摆放 · '+life.furniture[id].name,'<p>选择木台上的空位。移动和收起都不消耗材料。</p>');
+    function change(type,n) {
+      const r=perform(type,id,n);
+      garden(); $('#response').textContent=r.message;
+    }
+    const row=document.createElement('div'); row.className='garden'; panel.append(row);
+    s.home.places.forEach((placed,i)=>{
+      const b=addButton('place-'+i,positions[i]+(placed?furnitureIcon(placed):furnitureIcon(id))+
+        '<small>'+(placed?(old===i?'当前位置':'已占用'):'放这里')+'</small>',()=>change('place',i+1),!placed);
+      b.disabled=!!placed; row.append(b);
+    });
+    if (old!==-1) addButton('remove','收起这件家具',()=>change('remove'));
+    addButton('back','返回院落',garden);
+  }
+  function garden() {
+    const wood=s.inventory.wood||0, shells=s.inventory.shell||0;
+    page('布置院落','<p class="materials">漂流木 '+wood+' 根　贝壳 '+shells+' 枚　金币 '+s.coins+'</p>');
+    note('木台从左到右 · '+s.home.places.map(id=>life.furniture[id]?.name||'空位').join(' / '));
+    for (const [id,item] of Object.entries(life.furniture)) {
+      const owned=s.home.owned.includes(id);
+      if (id==='chime' && !owned) { note('贝壳风铃 · 找友好度达到 3 的莉亚一起制作'); continue; }
+      const price=item.wood+' 木'+(item.shell?' + '+item.shell+' 贝壳':'');
+      const label=owned ? (s.home.places.includes(id)?'移动 / 收起':'摆放') : '制作 · '+price;
+      const b=addButton('decor-'+id,furnitureIcon(id)+item.name+'<small>'+label+'</small>',()=>{
+        if (owned || perform('build',id).ok) arrange(id);
+      });
+      b.disabled=!owned && (wood<item.wood || shells<(item.shell||0));
+    }
+    const cost=life.irrigation;
+    if (s.home.irrigated) note('浇灌桶已安装。每天清晨，未成熟的作物会自动浇水。');
+    else {
+      note('浇灌桶从明早起自动浇灌未成熟作物。新播种的当天仍可手动浇水。');
+      addButton('barrel',decor(4)+'安装浇灌桶<small>'+cost.wood+' 木 + '+cost.coins+' 金币</small>',()=>{
+        const r=perform('build','barrel'); garden(); $('#response').textContent=r.message;
+      }).disabled=wood<cost.wood || s.coins<cost.coins;
+    }
+    addButton('done','看看院子',()=>dialog.close(),true);
   }
   function chest() {
     scene.opened=true;
@@ -292,8 +382,21 @@
     },true).disabled=(s.inventory.wood||0)<3;
   }
   function journal() {
-    page('小岛手账 · 第 '+s.day+' 天');
-    note('小萝卜浇水后睡一觉算一天，累计两天就能收。去海滩找莉亚卖收获、买种子。');
+    const period=life.period(s);
+    page('小岛手账 · 第 '+s.day+' 天 · '+life.times[period]);
+    note(life.times.map((name,i)=>name+'在'+world.schedule(s.day,i).label).join('，')+'。');
+    findLeah();
+    if (period<2) {
+      note('浇水、采收、捡拾或钓到鱼共 4 次进入下一时段。还差 '+(4-s.activity%4)+' 次，也可以直接休息。');
+      addButton('later','歇到'+life.times[period+1]+' · 不跨日',()=>{
+        dialog.close(); stop(); perform('restUntil');
+      }).disabled=!!(scene.fish || scene.fx);
+    } else note('傍晚可以继续活动，回小屋睡觉才会进入明天。');
+    note(s.leah.chime ? '与莉亚的约定 · '+life.chimes[s.leah.chime]+'风铃' :
+      s.leah.points>=3 ? '莉亚想和你一起做一串风铃。' : '和莉亚成为朋友后，听听她的风铃故事。');
+    if (s.leah.lastGift) note('最近一次送礼 · 第 '+s.leah.gift+' 天送了'+life.items[s.leah.lastGift].name);
+    addButton('visit-home','布置院落 · '+s.home.places.filter(Boolean).length+' / 3　'+(s.home.irrigated?'已装浇灌桶':'制作家具'),()=>travel('yard','home')).disabled=!!(scene.fish || scene.fx);
+    note('小萝卜浇水后睡一觉算一天，累计两天就能收。海滩酒吧可卖收获、买种子。');
     note('菜地　'+s.plots.map((p,i)=>(i+1)+' '+(p?cropNames[life.cropAction(p)]:'空地')).join('　'));
     note('莉亚 · 友好度 '+s.leah.points+'　'+(s.leah.chat===s.day?'已聊天':'未聊天')+' / '+(s.leah.gift===s.day?'已送礼':'未送礼'));
     note('到访与纪念　'+(s.completed.map(k=>life.keepsakes[k]).join('、')||'还没有记录'));
@@ -310,12 +413,12 @@
     sound.setAttribute('aria-pressed',String(soundOn));
     addButton('import','导入手绘样片记录',importPage);
     addButton('reset','重置像素版进度',()=>{
-      page('重置像素版？','<p>将清空当前像素版进度和备用存档，手绘样片记录会保留。此操作无法撤销。</p>');
+      page('重置像素版？','<p>将清空 P3 进度和备用存档，P2 与手绘样片记录会保留。此操作无法撤销。</p>');
       addButton('back','取消',journal,true);
       addButton('erase','确认重置',()=>{
         const next=life.fresh(), error=session.save(next,true);
         if (error) {$('#response').textContent=error; return;}
-        s=next; dirty=false; tool='seed'; scene.fish=scene.fx=scene.wave=null;
+        s=next; scene.actor=world.resident(s.day,0); dirty=false; tool='seed'; scene.fish=scene.fx=scene.wave=null;
         IslandSound.coast(s.map);
         $('#warning').textContent=''; dialog.close(); stop(); refresh(); toast('重新开始第 1 天');
       });
@@ -351,7 +454,7 @@
     if (busy()) return;
     const next=dir?world.step(s.player,dir):path.shift();
     if (!next) return;
-    if (dir && world.nearest(s)?.id==='exit' && find('exit').dir===dir &&
+    if (dir && world.nearest(s,scene.actor)?.id==='exit' && find('exit').dir===dir &&
         (s.map==='yard'?next.x>=456:next.x<=20)) return arrive(find('exit'));
     s.player.dir=next.dir;
     dirty=true;
@@ -375,6 +478,9 @@
     scene.time+=dt;
     if (scene.wave && (scene.wave.age+=dt)>=780) scene.wave=null;
     if (dialog.open) return;
+    if (scene.goal?.id!=='clerk' && !scene.wave && world.advance(scene.actor,dt) && scene.actor.map===s.map) {
+      markResident(); prompt();
+    }
     if (toastLeft>0 && (toastLeft-=dt)<=0) $('#toast').textContent='';
     if (scene.fx && (scene.fx.age+=dt)>=scene.fx.length) {scene.fx=null; prompt();}
     const f=scene.fish;
@@ -446,7 +552,7 @@
     if (scene.fish?.bite) return interact();
     const r=canvas.getBoundingClientRect();
     const x=(e.clientX-r.left)/scale,y=(e.clientY-r.top)/scale;
-    go(world.hit(s,x,y)||{x,y});
+    go(world.hit(s,x,y,scene.actor)||{x,y});
   };
   for (const b of document.querySelectorAll('.tools button')) b.onclick=()=>use(b.id);
   $('#close').onclick=()=>dialog.close();
@@ -465,7 +571,7 @@
   $('#warning').textContent=session.warning;
   if (session.notice) {toast(session.notice); persist();}
   resize(); refresh(); art(s,scene);
-  window.AlohaP2={getState:()=>structuredClone(s)};
+  window.AlohaP3={getState:()=>structuredClone(s)};
   canvas.dataset.ready='true';
   requestAnimationFrame(frame);
 })();

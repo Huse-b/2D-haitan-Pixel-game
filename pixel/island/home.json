@@ -1,0 +1,33 @@
+{
+  "source": "art/home.py",
+  "palette": "art/palette.gpl",
+  "assets": {
+    "stroll": {
+      "file": "stroll.png",
+      "cell": [
+        32,
+        48
+      ],
+      "columns": 24,
+      "frames": 24,
+      "anchor": [
+        16,
+        44
+      ],
+      "alpha": true,
+      "max_colors": 17
+    },
+    "decor": {
+      "file": "decor.png",
+      "cell": [
+        44,
+        48
+      ],
+      "columns": 5,
+      "frames": 5,
+      "anchor": null,
+      "alpha": true,
+      "max_colors": 15
+    }
+  }
+}

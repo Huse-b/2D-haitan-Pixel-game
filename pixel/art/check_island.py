@@ -23,6 +23,8 @@ SPECS = {
     "hero": (32, 48, 43, 2),
     "leah": (32, 48, 16, 1),
     "portrait": (32, 32, 1, 1),
+    "stroll": (32, 48, 24, 1),
+    "decor": (44, 48, 5, 1),
 }
 
 
@@ -31,6 +33,9 @@ def check():
     records = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))[
         "assets"
     ]
+    records.update(
+        json.loads((folder / "home.json").read_text(encoding="utf-8"))["assets"]
+    )
     assert set(SPECS) == set(records) == {path.stem for path in folder.glob("*.png")}
     names = []
     total = 0
@@ -65,7 +70,7 @@ def check():
                 assert ((0, 0, 0, 0) in colors) == rec["alpha"]
                 colors.discard((0, 0, 0, 0))
                 assert 0 < len(colors) <= rec["max_colors"]
-                if name in ("hero", "leah"):
+                if name in ("hero", "leah", "stroll"):
                     assert len(colors) <= 24 and rec["anchor"] == [16, 44]
                     assert frame.getbbox()[3] == 44
     subprocess.run(
@@ -79,13 +84,13 @@ def check():
             "--cell-size",
             "200",
             "--out",
-            "screenshots/game-contact.png",
+            "screenshots/home-contact.png",
         ],
         cwd=ROOT,
         check=True,
     )
     print(
-        f"PASS {len(names)} P2 PNGs, {total} decoded RGBA bytes, 102 character frames"
+        f"PASS {len(names)} island PNGs, {total} decoded RGBA bytes, 126 character frames"
     )
 
 
