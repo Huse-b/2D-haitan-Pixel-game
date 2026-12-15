@@ -1,0 +1,159 @@
+{
+  "status": "P5 local playtest",
+  "palette": "../../pixel/art/palette.gpl",
+  "assets": {
+    "mark": {
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 10,
+      "anchor": [
+        16,
+        44
+      ],
+      "alpha": true,
+      "role": "lookout 0–3, wave 4–9",
+      "peak_colors": 17,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "milo": {
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 16,
+      "anchor": [
+        16,
+        44
+      ],
+      "alpha": true,
+      "role": "pat 0–5, look up 6–9, cheer 10–15",
+      "peak_colors": 18,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "visitor": {
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 12,
+      "anchor": [
+        16,
+        44
+      ],
+      "alpha": true,
+      "role": "hero wave 0–5, pat 6–11",
+      "peak_colors": 17,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "tower": {
+      "cell": [
+        64,
+        96
+      ],
+      "frames": 2,
+      "anchor": [
+        32,
+        92
+      ],
+      "alpha": true,
+      "role": "back, front railing",
+      "peak_colors": 17,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "flag": {
+      "cell": [
+        24,
+        24
+      ],
+      "frames": 4,
+      "anchor": [
+        3,
+        23
+      ],
+      "alpha": true,
+      "role": "tower flag",
+      "peak_colors": 7,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "castle": {
+      "cell": [
+        44,
+        36
+      ],
+      "frames": 2,
+      "anchor": [
+        22,
+        32
+      ],
+      "alpha": true,
+      "role": "base, reinforced",
+      "peak_colors": 10,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "tokens": {
+      "cell": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "anchor": [
+        8,
+        15
+      ],
+      "alpha": true,
+      "role": "pennant, shell, star, badge",
+      "peak_colors": 9,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "crab": {
+      "cell": [
+        16,
+        12
+      ],
+      "frames": 3,
+      "anchor": [
+        8,
+        10
+      ],
+      "alpha": true,
+      "role": "castle door",
+      "peak_colors": 5,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    },
+    "friends": {
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "anchor": [
+        16,
+        16
+      ],
+      "alpha": true,
+      "role": "Mark and Milo in dialogues and journal",
+      "peak_colors": 20,
+      "source": "P5 original pixel clusters with pixel/art primitives and character bases, 2026-12-15",
+      "license": "Original project assets, no third-party art",
+      "technical_checks_passed": true
+    }
+  }
+}
